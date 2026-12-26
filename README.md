@@ -8,20 +8,28 @@ A good alarm model distinguishes a sustained deviation from one anomalous readin
 
 The alarm rules compare sensor readings to limits. The session workflow tracks repeated exceedances. The lifecycle analysis holds per-channel streak and active state, emits activation after the configured number of consecutive breaches, and clears on a normal reading.
 
+### Alarm activation and clearance
+
+For each named channel, the lifecycle model tracks streak and active state rather than raising an alarm for every threshold crossing.
+
 ```mermaid
 flowchart TD
-    A["Sensor series and limits"]
-    B["Evaluate threshold breaches"]
-    C["Maintain alarm lifecycle"]
-    D["Activated and cleared alarms"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Sensor limits and readings"] --> B["Read next channel sample"]
+    B --> C{"Reading exceeds limit?"}
+    C -->|Yes| D["Increment breach streak"]
+    D --> E{"Streak sufficient and alarm inactive?"}
+    E -->|Yes| F["Activate and record event"]
+    E -->|No| G["Preserve current alarm"]
+    C -->|No| H["Reset breach streak"]
+    H --> I{"Alarm active?"}
+    I -->|Yes| J["Clear and record event"]
+    I -->|No| G
+    F --> K{"More channels or samples?"}
+    J --> K
+    G --> K
+    K -->|Yes| B
+    K -->|No| L["Return channel histories and active alarms"]
 ```
-
-The two branches use the same input. `alarm_lifecycle.py` contributes its own findings to the report assembled by `alarm_session.py`, so the results can be inspected side by side.
 
 ## Getting started
 

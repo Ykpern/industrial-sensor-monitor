@@ -1,0 +1,25 @@
+{
+  "limits": {
+    "temp": 80,
+    "vibration": 5
+  },
+  "consecutive": 2,
+  "samples": [
+    {
+      "temp": 81,
+      "vibration": 6
+    },
+    {
+      "temp": 82,
+      "vibration": 1
+    },
+    {
+      "temp": 79,
+      "vibration": 6
+    },
+    {
+      "temp": 80,
+      "vibration": 6
+    }
+  ]
+}
